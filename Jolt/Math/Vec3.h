@@ -119,8 +119,8 @@ public:
 	/// Get individual components
 #if defined(JPH_USE_SSE)
 	JPH_INLINE float			GetX() const									{ return _mm_cvtss_f32(mValue); }
-	JPH_INLINE float			GetY() const									{ return mF32[1]; }
-	JPH_INLINE float			GetZ() const									{ return mF32[2]; }
+	JPH_INLINE float			GetY() const									{ return _mm_cvtss_f32(_mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(1, 1, 1, 1))); }
+	JPH_INLINE float			GetZ() const									{ return _mm_cvtss_f32(_mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(2, 2, 2, 2))); }
 #elif defined(JPH_USE_NEON)
 	JPH_INLINE float			GetX() const									{ return vgetq_lane_f32(mValue, 0); }
 	JPH_INLINE float			GetY() const									{ return vgetq_lane_f32(mValue, 1); }
@@ -136,18 +136,38 @@ public:
 #endif
 
 	/// Set individual components
-	JPH_INLINE void				SetX(float inX)									{ mF32[0] = inX; }
-	JPH_INLINE void				SetY(float inY)									{ mF32[1] = inY; }
-	JPH_INLINE void				SetZ(float inZ)									{ mF32[2] = mF32[3] = inZ; } // Assure Z and W are the same
+#if defined(JPH_USE_SSE)
+	JPH_INLINE void SetX(float inX)												{ mValue = _mm_move_ss(mValue, _mm_set_ss(inX)); }
+
+#if defined(JPH_USE_SSE4_1)
+	JPH_INLINE void SetY(float inY)												{ mValue = _mm_insert_ps(mValue, _mm_set_ss(inY), 0x10); }
+#else
+	JPH_INLINE void SetY(float inY)												{ mValue = _mm_shuffle_ps(_mm_unpacklo_ps(mValue, _mm_set_ss(inY)), mValue, _MM_SHUFFLE(3, 2, 1, 0)); }
+#endif
+
+	JPH_INLINE void SetZ(float inZ)												{ mValue = _mm_shuffle_ps(mValue, _mm_set_ss(inZ), _MM_SHUFFLE(0, 0, 1, 0)); }
+#elif defined(JPH_USE_NEON)
+	JPH_INLINE void				SetX(float inX)									{ mValue = vsetq_lane_f32(inX, mValue, 0); }
+	JPH_INLINE void				SetY(float inY)									{ mValue = vsetq_lane_f32(inY, mValue, 1); }
+	JPH_INLINE void				SetZ(float inZ)									{ mValue = vcombine_f32(vget_low_f32(mValue), vdup_n_f32(inZ)); } // Assure Z and W are the same
+#elif defined(JPH_USE_VSX)
+	JPH_INLINE void				SetX(float inX)									{ mValue = vec_insert(inX, mValue, 0); }
+	JPH_INLINE void				SetY(float inY)									{ mValue = vec_insert(inY, mValue, 1); }
+	JPH_INLINE void				SetZ(float inZ)									{ mValue = vec_insert(inZ, vec_insert(inZ, mValue, 2), 3); }
+#else
+	JPH_INLINE void				SetX(float inX)									{ mValue.mData[0] = inX; }
+	JPH_INLINE void				SetY(float inY)									{ mValue.mData[1] = inY; }
+	JPH_INLINE void				SetZ(float inZ)									{ mValue.mData[2] = mValue.mData[3] = inZ; } // Assure Z and W are the same
+#endif
 
 	/// Set all components
 	JPH_INLINE void				Set(float inX, float inY, float inZ)			{ *this = Vec3(inX, inY, inZ); }
 
 	/// Get float component by index
-	JPH_INLINE float			operator [] (uint inCoordinate) const			{ JPH_ASSERT(inCoordinate < 3); return mF32[inCoordinate]; }
+	JPH_INLINE float			operator [] (uint inCoordinate) const;
 
 	/// Set float component by index
-	JPH_INLINE void				SetComponent(uint inCoordinate, float inValue)	{ JPH_ASSERT(inCoordinate < 3); mF32[inCoordinate] = inValue; mValue = sFixW(mValue); } // Assure Z and W are the same
+	JPH_INLINE void				SetComponent(uint inCoordinate, float inValue);
 
 	/// Comparison
 	JPH_INLINE bool				operator == (Vec3Arg inV2) const;
@@ -299,7 +319,7 @@ public:
 	/// To String
 	friend ostream &			operator << (ostream &inStream, Vec3Arg inV)
 	{
-		inStream << inV.mF32[0] << ", " << inV.mF32[1] << ", " << inV.mF32[2];
+		inStream << inV.GetX() << ", " << inV.GetY() << ", " << inV.GetZ();
 		return inStream;
 	}
 
@@ -309,11 +329,15 @@ public:
 	/// Internal helper function that ensures that the Z component is replicated to the W component to prevent divisions by zero
 	static JPH_INLINE Type		sFixW(Type inValue);
 
+#if defined(JPH_USE_SSE) || defined(JPH_USE_NEON)
+	Type 						mValue;
+#else
 	union
 	{
 		Type					mValue;
 		float					mF32[4];
 	};
+#endif
 };
 
 static_assert(std::is_trivially_default_constructible<Vec3>() && std::is_trivially_copyable<Vec3>(), "Is supposed to be a trivial type!");

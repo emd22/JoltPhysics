@@ -1252,7 +1252,7 @@ Vec3 Vec3::GetNormalizedPerpendicular() const
 	__m128 len = _mm_sqrt_ps(_mm_add_ps(_mm_max_ps(xx, yy), zz));
 	return _mm_div_ps(result, len);
 #else
-	float x = mF32[0], y = mF32[1], z = mF32[2];
+	float x = GetX(), y = GetY(), z = GetZ();
 	float xx = x * x, yy = y * y, zz = z * z;
 #ifdef JPH_CROSS_PLATFORM_DETERMINISTIC
 	Vec3 perp_x(z, 0.0f, 0.0f - x);
@@ -1377,6 +1377,46 @@ Vec3 Vec3::sDecompressUnitVector(uint32 inValue)
 	}
 
 	return v;
+}
+
+JPH_INLINE float Vec3::operator [] (uint inCoordinate) const
+{
+	JPH_ASSERT(inCoordinate < 3);
+
+
+#if defined(JPH_USE_SSE)
+	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
+
+	_mm_store_ps(values, mValue);
+	return values[inCoordinate];
+#elif defined(JPH_USE_NEON)
+	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
+
+	vst1q_f32(values, mValue);
+	return values[inCoordinate];
+#else
+	return mF32[inCoordinate];
+#endif
+}
+
+JPH_INLINE void Vec3::SetComponent(uint inCoordinate, float inValue)
+{
+	JPH_ASSERT(inCoordinate < 3);
+
+	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
+
+#if defined(JPH_USE_SSE)
+	_mm_store_ps(values, mValue);
+	values[inCoordinate] = inValue;
+	mValue = sFixW(_mm_load_ps(values));
+#elif defined(JPH_USE_NEON)
+	vst1q_f32(values, mValue);
+	values[inCoordinate] = inValue;
+	mValue = sFixW(vld1q_f32(values));
+#else
+	mF32[inCoordinate] = inValue;
+	mValue = sFixW(mValue);
+#endif
 }
 
 JPH_NAMESPACE_END
