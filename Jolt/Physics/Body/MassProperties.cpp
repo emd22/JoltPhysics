@@ -133,15 +133,15 @@ void MassProperties::Scale(Vec3Arg inScale)
 	float i_yz = inScale.GetY() * inScale.GetZ() * mInertia(1, 2);
 
 	// Update inertia tensor
-	mInertia(0, 0) = i_xx;
-	mInertia(0, 1) = i_xy;
-	mInertia(1, 0) = i_xy;
-	mInertia(1, 1) = i_yy;
-	mInertia(0, 2) = i_xz;
-	mInertia(2, 0) = i_xz;
-	mInertia(1, 2) = i_yz;
-	mInertia(2, 1) = i_yz;
-	mInertia(2, 2) = i_zz;
+	mInertia.SetElement(0, 0, i_xx);
+	mInertia.SetElement(0, 1, i_xy);
+	mInertia.SetElement(1, 0, i_xy);
+	mInertia.SetElement(1, 1, i_yy);
+	mInertia.SetElement(0, 2, i_xz);
+	mInertia.SetElement(2, 0, i_xz);
+	mInertia.SetElement(1, 2, i_yz);
+	mInertia.SetElement(2, 1, i_yz);
+	mInertia.SetElement(2, 2, i_zz);
 
 	// Mass scales linear with volume (note that the scaling can be negative and we don't want the mass to become negative)
 	float mass_scale = abs(inScale.GetX() * inScale.GetY() * inScale.GetZ());
@@ -151,7 +151,7 @@ void MassProperties::Scale(Vec3Arg inScale)
 	mInertia *= mass_scale;
 
 	// Ensure that the bottom right element is a 1 again
-	mInertia(3, 3) = 1.0f;
+	mInertia.SetElement(3, 3, 1.0f);
 }
 
 void MassProperties::Rotate(Mat44Arg inRotation)

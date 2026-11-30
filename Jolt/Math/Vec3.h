@@ -137,15 +137,15 @@ public:
 
 	/// Set individual components
 #if defined(JPH_USE_SSE)
-	JPH_INLINE void SetX(float inX)												{ mValue = _mm_move_ss(mValue, _mm_set_ss(inX)); }
+	JPH_INLINE void 			SetX(float inX)									{ mValue = _mm_move_ss(mValue, _mm_set_ss(inX)); }
 
 #if defined(JPH_USE_SSE4_1)
-	JPH_INLINE void SetY(float inY)												{ mValue = _mm_insert_ps(mValue, _mm_set_ss(inY), 0x10); }
+	JPH_INLINE void 			SetY(float inY)									{ mValue = _mm_insert_ps(mValue, _mm_set_ss(inY), 0x10); }
 #else
-	JPH_INLINE void SetY(float inY)												{ mValue = _mm_shuffle_ps(_mm_unpacklo_ps(mValue, _mm_set_ss(inY)), mValue, _MM_SHUFFLE(3, 2, 1, 0)); }
+	JPH_INLINE void 			SetY(float inY)									{ mValue = _mm_shuffle_ps(_mm_unpacklo_ps(mValue, _mm_set_ss(inY)), mValue, _MM_SHUFFLE(3, 2, 1, 0)); }
 #endif
 
-	JPH_INLINE void SetZ(float inZ)												{ mValue = _mm_shuffle_ps(mValue, _mm_set_ss(inZ), _MM_SHUFFLE(0, 0, 1, 0)); }
+	JPH_INLINE void 			SetZ(float inZ)									{ mValue = _mm_shuffle_ps(mValue, _mm_set_ss(inZ), _MM_SHUFFLE(0, 0, 1, 0)); }
 #elif defined(JPH_USE_NEON)
 	JPH_INLINE void				SetX(float inX)									{ mValue = vsetq_lane_f32(inX, mValue, 0); }
 	JPH_INLINE void				SetY(float inY)									{ mValue = vsetq_lane_f32(inY, mValue, 1); }

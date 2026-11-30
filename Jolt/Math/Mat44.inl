@@ -10,7 +10,7 @@
 
 JPH_NAMESPACE_BEGIN
 
-#define JPH_EL(r, c) mCol[c].mF32[r]
+#define JPH_EL(r, c) mCol[c][r]
 
 Mat44::Mat44(Vec4Arg inC1, Vec4Arg inC2, Vec4Arg inC3, Vec4Arg inC4) :
 	mCol { inC1, inC2, inC3, inC4 }
@@ -1130,55 +1130,55 @@ bool Mat44::SetInversed3x3(Mat44Arg inM)
 
 Quat Mat44::GetQuaternion() const
 {
-	float tr = mCol[0].mF32[0] + mCol[1].mF32[1] + mCol[2].mF32[2];
+	float tr = mCol[0][0] + mCol[1][1] + mCol[2][2];
 
 	if (tr >= 0.0f)
 	{
 		float s = Sqrt(tr + 1.0f);
 		float is = 0.5f / s;
 		return Quat(
-			(mCol[1].mF32[2] - mCol[2].mF32[1]) * is,
-			(mCol[2].mF32[0] - mCol[0].mF32[2]) * is,
-			(mCol[0].mF32[1] - mCol[1].mF32[0]) * is,
+			(mCol[1][2] - mCol[2][1]) * is,
+			(mCol[2][0] - mCol[0][2]) * is,
+			(mCol[0][1] - mCol[1][0]) * is,
 			0.5f * s);
 	}
 	else
 	{
 		int i = 0;
-		if (mCol[1].mF32[1] > mCol[0].mF32[0]) i = 1;
-		if (mCol[2].mF32[2] > mCol[i].mF32[i]) i = 2;
+		if (mCol[1][1] > mCol[0][0]) i = 1;
+		if (mCol[2][2] > mCol[i][i]) i = 2;
 
 		if (i == 0)
 		{
-			float s = Sqrt(mCol[0].mF32[0] - (mCol[1].mF32[1] + mCol[2].mF32[2]) + 1);
+			float s = Sqrt(mCol[0][0] - (mCol[1][1] + mCol[2][2]) + 1);
 			float is = 0.5f / s;
 			return Quat(
 				0.5f * s,
-				(mCol[1].mF32[0] + mCol[0].mF32[1]) * is,
-				(mCol[0].mF32[2] + mCol[2].mF32[0]) * is,
-				(mCol[1].mF32[2] - mCol[2].mF32[1]) * is);
+				(mCol[1][0] + mCol[0][1]) * is,
+				(mCol[0][2] + mCol[2][0]) * is,
+				(mCol[1][2] - mCol[2][1]) * is);
 		}
 		else if (i == 1)
 		{
-			float s = Sqrt(mCol[1].mF32[1] - (mCol[2].mF32[2] + mCol[0].mF32[0]) + 1);
+			float s = Sqrt(mCol[1][1] - (mCol[2][2] + mCol[0][0]) + 1);
 			float is = 0.5f / s;
 			return Quat(
-				(mCol[1].mF32[0] + mCol[0].mF32[1]) * is,
+				(mCol[1][0] + mCol[0][1]) * is,
 				0.5f * s,
-				(mCol[2].mF32[1] + mCol[1].mF32[2]) * is,
-				(mCol[2].mF32[0] - mCol[0].mF32[2]) * is);
+				(mCol[2][1] + mCol[1][2]) * is,
+				(mCol[2][0] - mCol[0][2]) * is);
 		}
 		else
 		{
 			JPH_ASSERT(i == 2);
 
-			float s = Sqrt(mCol[2].mF32[2] - (mCol[0].mF32[0] + mCol[1].mF32[1]) + 1);
+			float s = Sqrt(mCol[2][2] - (mCol[0][0] + mCol[1][1]) + 1);
 			float is = 0.5f / s;
 			return Quat(
-				(mCol[0].mF32[2] + mCol[2].mF32[0]) * is,
-				(mCol[2].mF32[1] + mCol[1].mF32[2]) * is,
+				(mCol[0][2] + mCol[2][0]) * is,
+				(mCol[2][1] + mCol[1][2]) * is,
 				0.5f * s,
-				(mCol[0].mF32[1] - mCol[1].mF32[0]) * is);
+				(mCol[0][1] - mCol[1][0]) * is);
 		}
 	}
 }
@@ -1244,9 +1244,9 @@ Mat44 Mat44::GetRotationSafe() const
 				 vec_and(mCol[2].mValue, mask),
 				 Vec4(0, 0, 0, 1));
 #else
-	return Mat44(Vec4(mCol[0].mF32[0], mCol[0].mF32[1], mCol[0].mF32[2], 0),
-				 Vec4(mCol[1].mF32[0], mCol[1].mF32[1], mCol[1].mF32[2], 0),
-				 Vec4(mCol[2].mF32[0], mCol[2].mF32[1], mCol[2].mF32[2], 0),
+	return Mat44(Vec4(mCol[0].GetX(), mCol[0].GetY(), mCol[0].GetZ(), 0),
+				 Vec4(mCol[1].GetX(), mCol[1].GetY(), mCol[1].GetZ(), 0),
+				 Vec4(mCol[2].GetX(), mCol[2].GetY(), mCol[2].GetZ(), 0),
 				 Vec4(0, 0, 0, 1));
 #endif
 }

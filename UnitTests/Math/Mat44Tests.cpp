@@ -121,7 +121,7 @@ TEST_SUITE("Mat44Tests")
 		CHECK(!(mat != mat2));
 
 		// Make unequal
-		mat(3, 3) = 1;
+		mat.SetElement(3, 3, 1);
 
 		// Check non-equal
 		CHECK(!(mat == mat2));
@@ -135,10 +135,10 @@ TEST_SUITE("Mat44Tests")
 
 		CHECK(mat.IsClose(mat2, Square(0.1f)));
 
-		mat2(0, 1) = 0.09f;
+		mat2.SetElement(0, 1, 0.09f);
 		CHECK(mat.IsClose(mat2, Square(0.1f)));
 
-		mat2(0, 1) = 0.11f;
+		mat2.SetElement(0, 1, 0.11f);
 		CHECK(!mat.IsClose(mat2, Square(0.1f)));
 	}
 

@@ -389,7 +389,7 @@ MassProperties ConvexHullShape::GetMassProperties() const
 
 	// Calculate inertia matrix
 	p.mInertia = density * mInertia;
-	p.mInertia(3, 3) = 1.0f;
+	p.mInertia.SetElement(3, 3, 1.0f);
 
 	return p;
 }

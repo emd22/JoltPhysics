@@ -1011,9 +1011,9 @@ float Vec3::ReduceSum() const
 	#endif
 #else
 	#ifdef JPH_CROSS_PLATFORM_DETERMINISTIC
-		return (mF32[0] + mF32[1]) + (mF32[2] + 0.0f);
+		return (GetX() + GetY()) + (GetZ() + 0.0f);
 	#else
-		return mF32[0] + mF32[1] + mF32[2];
+		return GetX() + GetY() + GetZ();
 	#endif
 #endif
 }
@@ -1383,7 +1383,6 @@ JPH_INLINE float Vec3::operator [] (uint inCoordinate) const
 {
 	JPH_ASSERT(inCoordinate < 3);
 
-
 #if defined(JPH_USE_SSE)
 	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
 
@@ -1403,13 +1402,15 @@ JPH_INLINE void Vec3::SetComponent(uint inCoordinate, float inValue)
 {
 	JPH_ASSERT(inCoordinate < 3);
 
+#if defined(JPH_USE_SSE)
 	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
 
-#if defined(JPH_USE_SSE)
 	_mm_store_ps(values, mValue);
 	values[inCoordinate] = inValue;
 	mValue = sFixW(_mm_load_ps(values));
 #elif defined(JPH_USE_NEON)
+	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
+
 	vst1q_f32(values, mValue);
 	values[inCoordinate] = inValue;
 	mValue = sFixW(vld1q_f32(values));

@@ -18,6 +18,9 @@ Vec4::Vec4(Vec3Arg inRHS, float inW)
 {
 #if defined(JPH_USE_SSE4_1)
 	mValue = _mm_blend_ps(inRHS.mValue, _mm_set1_ps(inW), 8);
+#elif defined(JPH_USE_SSE)
+	mValue = inRHS.mValue;
+	SetW(inW);
 #elif defined(JPH_USE_NEON)
 	mValue = vsetq_lane_f32(inW, inRHS.mValue, 3);
 #elif defined(JPH_USE_RVV)
@@ -1093,7 +1096,7 @@ float Vec4::ReduceSum() const
 	return (vec_extract(mValue, 0) + vec_extract(mValue, 1)) + (vec_extract(mValue, 2) + vec_extract(mValue, 3));
 #else
 	// Brackets placed so that the order is consistent with the vectorized version
-	return (mF32[0] + mF32[1]) + (mF32[2] + mF32[3]);
+	return (GetX() + GetY()) + (GetZ() + GetW());
 #endif
 }
 
@@ -1559,6 +1562,47 @@ Vec4 Vec4::sDecompressUnitVector(uint32 inValue)
 	}
 
 	return v;
+}
+
+
+JPH_INLINE float Vec4::operator [] (uint inCoordinate) const
+{
+	JPH_ASSERT(inCoordinate < 4);
+
+#if defined(JPH_USE_SSE)
+	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
+
+	_mm_store_ps(values, mValue);
+	return values[inCoordinate];
+#elif defined(JPH_USE_NEON)
+	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
+
+	vst1q_f32(values, mValue);
+	return values[inCoordinate];
+#else
+	return mF32[inCoordinate];
+#endif
+}
+
+JPH_INLINE void Vec4::SetComponent(uint inCoordinate, float inValue)
+{
+	JPH_ASSERT(inCoordinate < 4);
+
+#if defined(JPH_USE_SSE)
+	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
+
+	_mm_store_ps(values, mValue);
+	values[inCoordinate] = inValue;
+	mValue = _mm_load_ps(values);
+#elif defined(JPH_USE_NEON)
+	alignas(JPH_VECTOR_ALIGNMENT) float values[4];
+
+	vst1q_f32(values, mValue);
+	values[inCoordinate] = inValue;
+	mValue = vld1q_f32(values);
+#else
+	mF32[inCoordinate] = inValue;
+#endif
 }
 
 JPH_NAMESPACE_END

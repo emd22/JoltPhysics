@@ -37,13 +37,13 @@ void SoftBodyMotionProperties::CalculateMassAndInertia()
 			// Inertia tensor, diagonal
 			// See equations https://en.wikipedia.org/wiki/Moment_of_inertia section 'Inertia Tensor'
 			for (int i = 0; i < 3; ++i)
-				mp.mInertia(i, i) += mass * (Square(pos[(i + 1) % 3]) + Square(pos[(i + 2) % 3]));
+				mp.mInertia.SetElement(i, i, mp.mInertia(i, i) + mass * (Square(pos[(i + 1) % 3]) + Square(pos[(i + 2) % 3])));
 
 			// Inertia tensor off diagonal
 			for (int i = 0; i < 3; ++i)
 				for (int j = 0; j < 3; ++j)
 					if (i != j)
-						mp.mInertia(i, j) -= mass * pos[i] * pos[j];
+						mp.mInertia.SetElement(i, j, mp.mInertia(i, j) - mass * pos[i] * pos[j]);
 		}
 		else
 		{
